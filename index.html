@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Químico 6 - Simulador de Examen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-slate-900">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-950 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-tr from-teal-500 to-emerald-400 p-2 rounded-lg shadow-lg">
+                        <i class="fas fa-flask text-slate-950 text-xl font-bold animate-pulse"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-black tracking-tight text-white block">LABORATORIO QUÍMICO 6</span>
+                        <span class="text-xs text-teal-400 font-medium">Simulador de Evaluación Interactiva</span>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="toggleCodeModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-semibold border border-slate-700 transition flex items-center gap-2">
+                        <i class="fas fa-code"></i> <span class="hidden sm:inline">Ver Código</span>
+                    </button>
+                    <button onclick="resetApp()" class="bg-red-950/40 hover:bg-red-900/60 text-red-400 px-3 py-1.5 rounded-lg text-sm font-semibold border border-red-900/50 transition flex items-center gap-2">
+                        <i class="fas fa-redo-alt"></i> <span class="hidden sm:inline">Reiniciar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center font-sans">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="bg-slate-950 rounded-2xl border border-slate-800 p-6 sm:p-10 max-w-3xl mx-auto w-full shadow-2xl space-y-8">
+            <div class="text-center space-y-4">
+                <span class="px-3 py-1 bg-teal-500/10 text-teal-400 text-xs font-semibold rounded-full uppercase tracking-wider border border-teal-500/20">Segundo Parcial</span>
+                <h1 class="text-4xl sm:text-5xl font-black text-white tracking-tight animate-fade-in">Simulador de Examen Oficial</h1>
+                <p class="text-slate-400 text-base max-w-xl mx-auto">
+                    Explora un banco completo de <span class="text-white font-semibold">100 reactivos oficiales estructurados</span> basados en las operaciones unitarias, biorremediación, biotecnología y balances de materia del laboratorio industrial.
+                </p>
+            </div>
+
+            <!-- Stats grid preview -->
+            <div class="grid grid-cols-3 gap-4 border-y border-slate-800/80 py-6 text-center">
+                <div>
+                    <div class="text-2xl font-black text-white">100</div>
+                    <div class="text-xs text-slate-500">Reactivos Totales</div>
+                </div>
+                <div class="border-x border-slate-800/80">
+                    <div class="text-2xl font-black text-teal-400">25</div>
+                    <div class="text-xs text-slate-500">Ejercicios Numéricos</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-black text-emerald-400">10</div>
+                    <div class="text-xs text-slate-500">Temáticas Cubiertas</div>
+                </div>
+            </div>
+
+            <!-- Quiz modes selection -->
+            <div class="space-y-4">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">Selecciona tu modo de evaluación</h3>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <button onclick="startQuiz('quick')" class="flex flex-col items-center p-5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl transition text-center group">
+                        <i class="fas fa-bolt text-yellow-400 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                        <span class="font-bold text-white block">Práctica Rápida</span>
+                        <span class="text-xs text-slate-500 mt-1">15 preguntas aleatorias</span>
+                    </button>
+                    <button onclick="startQuiz('calculations')" class="flex flex-col items-center p-5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl transition text-center group">
+                        <i class="fas fa-calculator text-teal-400 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                        <span class="font-bold text-white block">Solo Balances</span>
+                        <span class="text-xs text-slate-500 mt-1">25 problemas de cálculo</span>
+                    </button>
+                    <button onclick="startQuiz('full')" class="flex flex-col items-center p-5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl transition text-center group">
+                        <i class="fas fa-clipboard-list text-emerald-400 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                        <span class="font-bold text-white block">Examen Completo</span>
+                        <span class="text-xs text-slate-500 mt-1">Los 100 reactivos en orden</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="hidden bg-slate-950 rounded-2xl border border-slate-800 p-4 sm:p-8 max-w-4xl mx-auto w-full shadow-2xl flex flex-col md:flex-row gap-6">
+            
+            <!-- Left Side: Progress & Info -->
+            <div class="w-full md:w-1/4 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800 pb-4 md:pb-0 md:pr-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-widest text-teal-400" id="current-category-badge font-mono">Categoría</span>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-slate-500 text-xs font-semibold block">Progreso</span>
+                        <div class="text-2xl font-black text-white font-mono">
+                            <span id="current-question-index">1</span><span class="text-slate-600">/</span><span id="total-questions-count">100</span>
+                        </div>
+                    </div>
+                    <!-- Mini Progress bar -->
+                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-teal-500 to-emerald-400 h-full transition-all duration-300" style="width: 1%"></div>
+                    </div>
+                    <!-- Live Stats -->
+                    <div class="pt-4 grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80">
+                            <span class="text-slate-500 block">Correctas</span>
+                            <span class="text-emerald-400 font-bold text-sm" id="score-correct">0</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80">
+                            <span class="text-slate-500 block">Incorrectas</span>
+                            <span class="text-red-400 font-bold text-sm" id="score-incorrect">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden md:block pt-6">
+                    <button onclick="confirmExit()" class="text-slate-500 hover:text-slate-300 text-xs font-semibold flex items-center gap-2 transition">
+                        <i class="fas fa-sign-out-alt"></i> Salir al Menú
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: Question and Options -->
+            <div class="w-full md:w-3/4 flex flex-col justify-between space-y-6">
+                <!-- Question text -->
+                <div class="space-y-4">
+                    <span id="question-tag" class="inline-block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-slate-900 border border-slate-800 text-teal-400 font-mono">Reactivo #1</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white leading-snug" id="question-text">Pregunta</h2>
+                </div>
+
+                <!-- Options -->
+                <div class="space-y-3" id="options-container">
+                    <!-- Options injected dynamically -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden rounded-xl border p-4 transition-all duration-300">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon-container" class="p-1.5 rounded-lg">
+                            <i id="feedback-icon" class="fas"></i>
+                        </div>
+                        <div>
+                            <span id="feedback-title" class="font-bold text-sm block">Retroalimentación</span>
+                            <p id="feedback-text" class="text-xs text-slate-300 mt-1 leading-relaxed">Explicación del fundamento químico o resolución del balance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Navigation -->
+                <div class="flex justify-between items-center pt-4 border-t border-slate-900">
+                    <button onclick="confirmExit()" class="md:hidden text-slate-500 hover:text-slate-300 text-xs font-semibold flex items-center gap-2 transition">
+                        <i class="fas fa-sign-out-alt"></i> Salir
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden ml-auto bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-bold px-6 py-2 rounded-lg hover:shadow-lg hover:shadow-teal-500/20 active:scale-95 transition-all text-sm flex items-center gap-2">
+                        Siguiente <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden bg-slate-950 rounded-2xl border border-slate-800 p-6 sm:p-10 max-w-3xl mx-auto w-full shadow-2xl space-y-8">
+            <div class="text-center space-y-3">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-teal-500/10 text-teal-400 text-3xl mb-2 border border-teal-500/20 animate-bounce">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h1 class="text-3xl font-black text-white">Resultados de la Evaluación</h1>
+                <p class="text-slate-400 text-sm">Has terminado el simulador de evaluación del segundo parcial.</p>
+            </div>
+
+            <!-- Score overview -->
+            <div class="grid sm:grid-cols-3 gap-4 text-center">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-xs text-slate-500 block uppercase font-bold tracking-widest">Aciertos</span>
+                    <span class="text-3xl font-black text-emerald-400 mt-1 block font-mono" id="final-correct-count">0</span>
+                    <span class="text-[10px] text-slate-500" id="final-total-count">de 100</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-xs text-slate-500 block uppercase font-bold tracking-widest">Calificación</span>
+                    <span class="text-3xl font-black text-teal-400 mt-1 block font-mono" id="final-percentage">0%</span>
+                    <span class="text-[10px] text-slate-500" id="final-performance-badge">Aprobado</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-xs text-slate-500 block uppercase font-bold tracking-widest">Tiempo</span>
+                    <span class="text-3xl font-black text-white mt-1 block font-mono" id="final-time">0m 0s</span>
+                    <span class="text-[10px] text-slate-500">Transcurrido</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-slate-800">
+                <button onclick="resetApp()" class="w-full sm:w-1/2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-lg border border-slate-700 text-sm transition">
+                    Volver al Menú
+                </button>
+                <button onclick="retryCurrentMode()" class="w-full sm:w-1/2 bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-bold py-3 rounded-lg shadow-lg shadow-teal-500/20 hover:shadow-teal-500/40 text-sm transition text-center">
+                    Intentar de Nuevo
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Source Code Modal -->
+    <div id="code-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Código Fuente de la Plataforma</h3>
+                    <p class="text-xs text-slate-500">Puedes copiar este archivo HTML autónomo para usarlo sin conexión o subirlo a tu LMS o GitHub Pages.</p>
+                </div>
+                <button onclick="toggleCodeModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow bg-slate-950/40 custom-scrollbar relative">
+                <button onclick="copyCode()" class="absolute top-4 right-4 bg-slate-800 hover:bg-slate-700 text-teal-400 hover:text-teal-300 p-2.5 rounded-lg border border-slate-700 shadow-md transition text-xs font-semibold flex items-center gap-2">
+                    <i class="fas fa-copy"></i> Copiar Código
+                </button>
+                <pre class="code-font text-xs text-slate-300 leading-relaxed whitespace-pre-wrap select-all bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto" id="code-block">
+Cargando código de la aplicación...
+                </pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts and Bank of 100 questions -->
+    <script>
+        const questionBank = [
+            // --- CONCEPTOS GENERALES (1-15) ---
+            {
+                id: 1,
+                category: "Conceptos Generales",
+                question: "¿Qué define exactamente a un 'Proceso' dentro de la industria química?",
+                options: [
+                    "Un cambio de tamaño físico de los granos o de la materia para comercializarlos.",
+                    "La secuencia de pasos individuales sencillos organizados para fabricar un producto final.",
+                    "La realización exclusiva de una transformación de tipo químico dentro de un vaso de precipitados.",
+                    "La etapa inicial donde se mezclan materias primas sin que ocurra ningún cambio físico."
+                ],
+                answer: 1,
+                rationale: "Un proceso representa la ruta o secuencia completa de etapas coordinadas (físicas y químicas) que llevan de una materia prima a un producto acabado."
+            },
+            {
+                id: 2,
+                category: "Conceptos Generales",
+                question: "¿Qué es una 'Operación Unitaria'?",
+                options: [
+                    "Cualquier cambio químico irreversible donde ocurre una síntesis molecular compleja.",
+                    "Un paso puramente conceptual utilizado para reportar la producción final.",
+                    "Pasos físicos y repetitivos donde se realiza un cambio físico o de transferencia sin alterar la naturaleza química de la sustancia.",
+                    "La instalación completa de calderas y turbinas en una planta industrial química."
+                ],
+                answer: 2,
+                rationale: "La operación unitaria se enfoca en cambios meramente físicos o de transferencia de masa, energía o momentum (por ejemplo, destilación, filtración, secado)."
+            },
+            {
+                id: 3,
+                category: "Conceptos Generales",
+                question: "¿A qué tipo de operación unitaria corresponde moler granos de café para extraer su sabor?",
+                options: [
+                    "Cambio de estado físico",
+                    "Reducción de tamaño",
+                    "Separación de mezclas",
+                    "Purificación"
+                ],
+                answer: 1,
+                rationale: "La molienda es un cambio de tamaño mecánico (operación unitaria de desintegración de sólidos) para incrementar la relación área/volumen."
+            },
+            {
+                id: 4,
+                category: "Conceptos Generales",
+                question: "Quitarle alcohol al vino para obtener vinagre o destilados más puros es una operación de:",
+                options: [
+                    "Purificación de gases",
+                    "Cambio de tamaño",
+                    "Separación de mezclas",
+                    "Transferencia de masa por reacción"
+                ],
+                answer: 2,
+                rationale: "La separación del etanol de mezclas líquidas complejas por diferencia de volatilidad o arrastre es un ejemplo clásico de separación física de mezclas."
+            },
+            {
+                id: 5,
+                category: "Conceptos Generales",
+                question: "Calentar leche por debajo de su punto de ebullición para matar bacterias (pasteurización) representa una operación de:",
+                options: [
+                    "Filtración térmica",
+                    "Destilación aséptica",
+                    "Cambio de tamaño",
+                    "Cambio de estado o aporte térmico (Intercambio de calor)"
+                ],
+                answer: 3,
+                rationale: "La pasteurización es un tratamiento puramente térmico gobernado por la transferencia de energía calórica para esterilizar parcialmente el alimento sin alterar su composición de manera drástica."
+            },
+            {
+                id: 6,
+                category: "Conceptos Generales",
+                question: "Eliminar gases ácidos o contaminantes de una corriente de escape antes de soltarla a la atmósfera se clasifica como:",
+                options: [
+                    "Limpieza o Purificación",
+                    "Molienda húmeda",
+                    "Secado térmico",
+                    "Reducción de tamaño"
+                ],
+                answer: 0,
+                rationale: "Se trata de un proceso de purificación o lavado de gases (usualmente por absorción química o física) para eliminar contaminantes gaseosos."
+            },
+            {
+                id: 7,
+                category: "Conceptos Generales",
+                question: "¿Cuál es la operación unitaria de transferencia de masa más utilizada a escala mundial en refinerías y petroquímica?",
+                options: [
+                    "Filtración centrífuga",
+                    "Evaporación rápida",
+                    "Adsorción en carbón",
+                    "Destilación"
+                ],
+                answer: 3,
+                rationale: "La destilación fraccionada es por excelencia la operación unitaria de mayor volumen y uso mundial para separar hidrocarburos."
+            },
+            {
+                id: 8,
+                category: "Conceptos Generales",
+                question: "En las operaciones industriales de transferencia, las leyes de conservación rigen todos los equipos. ¿Cuáles son los tres pilares de estas leyes?",
+                options: [
+                    "Conservación de la energía, volumen de mezcla e inercia.",
+                    "Conservación de la masa, de la energía y de la cantidad de movimiento.",
+                    "Conservación de las fases, los puntos de ebullición y la entalpía.",
+                    "Conservación de las especies moleculares, la presión de vapor y los catalizadores."
+                ],
+                answer: 1,
+                rationale: "Los balances se fundamentan estrictamente en la conservación de masa, energía y momentum lineal o cantidad de movimiento."
+            },
+            {
+                id: 9,
+                category: "Conceptos Generales",
+                question: "En las operaciones de laboratorio químico a escala 'Batch' o por lotes, la acumulación en el sistema es igual a:",
+                options: [
+                    "Siempre cero en cualquier instante.",
+                    "Entrada menos la Salida.",
+                    "Salida más la Generación.",
+                    "La velocidad de reacción multiplicada por el volumen del matraz."
+                ],
+                answer: 1,
+                rationale: "En sistemas cerrados o semicerrados por lotes (batch), el término de acumulación representa el remanente de masa/energía (Entrada - Salida)."
+            },
+            {
+                id: 10,
+                category: "Conceptos Generales",
+                question: "¿Cuál es la diferencia fundamental entre una reacción química y una operación unitaria?",
+                options: [
+                    "La reacción ocurre a temperatura constante y la operación no.",
+                    "La reacción implica la ruptura y formación de nuevos enlaces químicos para crear nuevas sustancias; la operación unitaria solo involucra cambios de estado, separación o transformaciones físicas.",
+                    "La reacción solo se realiza en fase gas y las operaciones ocurren en líquido.",
+                    "No existe ninguna diferencia; ambos conceptos son exactamente sinónimos en la ingeniería química."
+                ],
+                answer: 1,
+                rationale: "Las operaciones unitarias preservan la identidad química de las sustancias; las reacciones alteran la composición molecular (reorganizan enlaces)."
+            },
+            {
+                id: 11,
+                category: "Conceptos Generales",
+                question: "¿Qué tipo de operación se utiliza para obtener sal refinada de mesa en salinas a gran escala?",
+                options: [
+                    "Destilación al vacío",
+                    "Cristalización por evaporación",
+                    "Lixiviación de minerales",
+                    "Adsorción física"
+                ],
+                answer: 1,
+                rationale: "La obtención de sal de mar industrial consiste en concentrar la salmuera por evaporación solar hasta saturarla y provocar la cristalización del NaCl."
+            },
+            {
+                id: 12,
+                category: "Conceptos Generales",
+                question: "¿Qué es un proceso en estado estacionario (steady-state)?",
+                options: [
+                    "Aquel que no se mueve de su lugar.",
+                    "Un proceso donde las variables térmicas y de masa no cambian con el tiempo en ningún punto del sistema.",
+                    "Aquel donde no hay flujos de entrada ni de salida de reactivos.",
+                    "Un proceso que requiere agitación mecánica constante para evitar la sedimentación."
+                ],
+                answer: 1,
+                rationale: "En estado estacionario, las variables de estado permanecen constantes a lo largo del tiempo, por lo que la acumulación es igual a cero ($d/dt = 0$)."
+            },
+            {
+                id: 13,
+                category: "Conceptos Generales",
+                question: "¿Qué es la lixiviación?",
+                options: [
+                    "La purificación de un gas usando un líquido ácido.",
+                    "La disolución o separación de un componente soluble de una mezcla sólida mediante el uso de un solvente líquido.",
+                    "La eliminación de agua a altas presiones.",
+                    "Un método de filtración fina de bacterias."
+                ],
+                answer: 1,
+                rationale: "La lixiviación (o extracción sólido-líquido) remueve solutos retenidos en una matriz sólida (ej. café de granos, minerales de rocas)."
+            },
+            {
+                id: 14,
+                category: "Conceptos Generales",
+                question: "¿Qué papel juega el 'coeficiente de transferencia' en el diseño industrial de operaciones?",
+                options: [
+                    "Mide el volumen exacto de los tanques del reactor.",
+                    "Representa la facilidad o rapidez con la que se transfiere masa o energía a través del equipo.",
+                    "Determina de forma exclusiva el peso molecular de las corrientes.",
+                    "Es un factor de escala aplicable únicamente a sistemas de destilación."
+                ],
+                answer: 1,
+                rationale: "Mide la cinética o velocidad de transporte (de calor, masa, etc.) por unidad de área y fuerza impulsora."
+            },
+            {
+                id: 15,
+                category: "Conceptos Generales",
+                question: "¿Cuáles de los siguientes procesos representa una molienda fina como operación de cambio de tamaño?",
+                options: [
+                    "Filtrar jugo de manzana.",
+                    "Separar alcohol y agua en un matraz.",
+                    "Molturar el trigo para obtener harina para panificación.",
+                    "Condensar vapores de acetona en un tubo Liebig."
+                ],
+                answer: 2,
+                rationale: "Molturar granos sólidos (trigo) reduce mecánicamente el tamaño de partícula sin alterar químicamente el almidón o proteínas constitutivas."
+            },
+
+            // --- DESTILACIÓN (16-30) ---
+            {
+                id: 16,
+                category: "Destilación",
+                question: "¿Qué ley científica y qué equilibrio termodinámico rigen la separación por destilación?",
+                options: [
+                    "Ley de Henry y equilibrio gas-sólido.",
+                    "Ley de Raoult y equilibrio líquido-vapor.",
+                    "Ley de Charles y equilibrio de saturación.",
+                    "Ley de Van der Waals y equilibrio de adsorción."
+                ],
+                answer: 1,
+                rationale: "La destilación se rige por la Ley de Raoult ($P_i = X_i \\cdot P_i^\\circ$) y el equilibrio líquido-vapor basado en la volatilidad relativa."
+            },
+            {
+                id: 17,
+                category: "Destilación",
+                question: "En una destilación simple, según la regla práctica recomendada, ¿cuál debe ser la diferencia mínima en los puntos de ebullición de los componentes para lograr una buena separación?",
+                options: [
+                    "Menor a 5°C.",
+                    "Alrededor de 15°C.",
+                    "Mínimo 50°C.",
+                    "No importa la temperatura si se trabaja con vacío."
+                ],
+                answer: 2,
+                rationale: "Una diferencia de al menos 50°C permite una separación limpia con destilación simple; diferencias menores exigen destilación fraccionada."
+            },
+            {
+                id: 18,
+                category: "Destilación",
+                question: "En una columna o torre de destilación fraccionada industrial, ¿qué ocurre con las fases?",
+                options: [
+                    "Solo se evapora el componente de mayor punto de ebullición.",
+                    "Ambas sustancias se evaporan y condensan repetidamente a lo largo de los platos, pero en diferente proporción según su volatilidad.",
+                    "Ninguna sustancia llega a evaporarse debido a la presión hidrostática.",
+                    "El componente volátil se cristaliza en la cima de la columna."
+                ],
+                answer: 1,
+                rationale: "Se generan múltiples equilibrios consecutivos vapor-líquido a lo largo de la columna, enriqueciendo el vapor en el componente volátil."
+            },
+            {
+                id: 19,
+                category: "Destilación",
+                question: "¿Cuál es la función del 'condensador' en un sistema de destilación simple o fraccionada?",
+                options: [
+                    "Aumentar la temperatura de los fondos de la torre.",
+                    "Eliminar los gases incondensables usando solvente.",
+                    "Enfriar el vapor de cabeza para devolverlo al estado líquido mediante remoción de calor.",
+                    "Agitar mecánicamente el destilado final."
+                ],
+                answer: 2,
+                rationale: "El condensador extrae el calor latente del vapor, transformándolo de nuevo a la fase líquida."
+            },
+            {
+                id: 20,
+                category: "Destilación",
+                question: "¿Qué es el 'reflujo' en una columna de destilación industrial?",
+                options: [
+                    "El volumen de alimentación que entra por el fondo.",
+                    "La porción de vapor que se fuga por las bridas de la columna.",
+                    "La fracción del condensado de cabeza que se devuelve a la columna para enriquecer la separación en los platos superiores.",
+                    "La cantidad de agua de enfriamiento usada en las camisas."
+                ],
+                answer: 2,
+                rationale: "El reflujo lava el vapor ascendente, reteniendo los componentes menos volátiles y mejorando la pureza del domo."
+            },
+            {
+                id: 21,
+                category: "Destilación",
+                question: "¿A qué se le denomina 'punto de burbuja' en una mezcla líquida?",
+                options: [
+                    "La temperatura a la cual se desprende la última burbuja de vapor al condensar.",
+                    "La temperatura a la cual se genera la primera burbuja de vapor al calentar la mezcla a una presión constante.",
+                    "La presión a la cual se disuelve el aire ambiental.",
+                    "El punto donde el líquido se congela por completo."
+                ],
+                answer: 1,
+                rationale: "El punto de burbuja es el estado térmico de saturación líquida donde se inicia la ebullición."
+            },
+            {
+                id: 22,
+                category: "Destilación",
+                question: "¿Qué es una mezcla azeotrópica?",
+                options: [
+                    "Una mezcla que precipita al enfriarse.",
+                    "Una mezcla líquida de dos o más componentes que hierve a temperatura constante y produce un vapor con la misma composición que el líquido.",
+                    "Cualquier solución que tenga una diferencia de 50°C en sus puntos de ebullición.",
+                    "Un líquido insoluble que no se evapora."
+                ],
+                answer: 1,
+                rationale: "Los azeótropos no pueden separarse por destilación convencional puesto que sus curvas de equilibrio de fases se cruzan ($y = x$)."
+            },
+            {
+                id: 23,
+                category: "Destilación",
+                question: "¿Por qué se utiliza la destilación al vacío en la refinación de aceites pesados o farmacéuticos?",
+                options: [
+                    "Para acelerar la molienda del crudo.",
+                    "Para bajar el punto de ebullición de los componentes y evitar su degradación o descomposición térmica.",
+                    "Para de esta forma forzar la cristalización de los azúcares.",
+                    "Para evitar el uso de agua de enfriamiento en el Liebig."
+                ],
+                answer: 1,
+                rationale: "Reduciendo la presión del sistema disminuyen los puntos de ebullición, protegiendo compuestos termosensibles."
+            },
+            {
+                id: 24,
+                category: "Destilación",
+                question: "¿Cuál es la función de los platos o bandejas dentro de una columna de destilación?",
+                options: [
+                    "Soportar mecánicamente las tuberías exteriores.",
+                    "Ofrecer una superficie que maximiza el área de contacto y facilita el equilibrio térmico y de masa entre el vapor ascendente y el líquido descendente.",
+                    "Separar por filtración centrífuga las impurezas sólidas.",
+                    "Almacenar el residuo pesado para bombearlo a los fondos."
+                ],
+                answer: 1,
+                rationale: "Cada plato aproxima el sistema a un equilibrio teórico, concentrando la fase ligera hacia el tope de la columna."
+            },
+            {
+                id: 25,
+                category: "Destilación",
+                question: "En el laboratorio, el matraz donde se calienta la mezcla original en una destilación simple representa la sección industrial de:",
+                options: [
+                    "El reboiler o caldera de fondos",
+                    "El acumulador de reflujo",
+                    "El condensador de coraza",
+                    "La zona de alimentación"
+                ],
+                answer: 0,
+                rationale: "El matraz de calentamiento vaporiza el líquido de fondos usando calor, homólogo al reboiler industrial."
+            },
+            {
+                id: 26,
+                category: "Destilación",
+                question: "La destilación por arrastre de vapor se utiliza comúnmente para extraer:",
+                options: [
+                    "Sal común de agua marina.",
+                    "Aceites esenciales y fragancias de plantas termosensibles.",
+                    "Azúcar de caña disuelto.",
+                    "Gases licuados de aire atmosférico."
+                ],
+                answer: 1,
+                rationale: "El vapor de agua reduce la temperatura de evaporación efectiva de compuestos orgánicos insolubles de alto peso molecular."
+            },
+            {
+                id: 27,
+                category: "Destilación",
+                question: "Si aumentamos la relación de reflujo ($R$) en una columna de destilación:",
+                options: [
+                    "Se reduce el número de platos teóricos requeridos para la separación.",
+                    "La pureza del destilado disminuye notablemente.",
+                    "Se inunda instantáneamente la caldera por falta de calor.",
+                    "Se detiene la evaporación por completo."
+                ],
+                answer: 0,
+                rationale: "Un reflujo mayor aumenta la pureza en cada plato, disminuyendo la altura (cantidad de etapas de contacto) de la torre."
+            },
+            {
+                id: 28,
+                category: "Destilación",
+                question: "En destilación, ¿qué representa la fracción molar 'y'?",
+                options: [
+                    "La concentración del componente en la fase sólida.",
+                    "La concentración de soluto en la fase líquida de fondos.",
+                    "La concentración de un componente en la fase vapor en equilibrio.",
+                    "La caída de presión en las placas."
+                ],
+                answer: 2,
+                rationale: "Típicamente, 'x' se usa para la fracción líquida e 'y' para la fracción de vapor."
+            },
+            {
+                id: 29,
+                category: "Destilación",
+                question: "¿Qué es el 'reboiler' o calandria de fondos en una columna industrial?",
+                options: [
+                    "El tanque donde se recolecta el destilado frío.",
+                    "El intercambiador de calor encargado de evaporar parte del líquido del fondo para devolver vapor a la torre.",
+                    "El ventilador de aire acoplado al Liebig.",
+                    "La bomba que alimenta la mezcla fresca."
+                ],
+                answer: 1,
+                rationale: "Rehierve el líquido pesado, generando el contraflujo de vapor ascendente requerido en el fraccionamiento."
+            },
+            {
+                id: 30,
+                category: "Destilación",
+                question: "¿Cuál es el componente de salida que se obtiene típicamente en los 'fondos' de una columna?",
+                options: [
+                    "La sustancia con el punto de ebullición más bajo.",
+                    "La mezcla gaseosa no condensable.",
+                    "La sustancia con el punto de ebullición más alto (menos volátil).",
+                    "El destilado puro purificado."
+                ],
+                answer: 2,
+                rationale: "Los compuestos pesados y menos volátiles drenan por gravedad hacia la base de la torre."
+            },
+
+            // --- INTERCAMBIO DE CALOR (31-45) ---
+            {
+                id: 31,
+                category: "Intercambio de Calor",
+                question: "¿Por qué área de la física y leyes está gobernado un intercambiador de calor?",
+                options: [
+                    "Por la mecánica cuántica y cinemática celular.",
+                    "Por la termodinámica y las leyes de transferencia de calor.",
+                    "Por reacciones de polimerización molecular.",
+                    "Por el principio de flotabilidad de Arquímedes."
+                ],
+                answer: 1,
+                rationale: "La transferencia térmica se fundamenta en la Termodinámica (balances de energía) y el gradiente térmico."
+            },
+            {
+                id: 32,
+                category: "Intercambio de Calor",
+                question: "¿A qué tipo de intercambiador de calor industrial pertenece un condensador de vidrio de laboratorio (tipo Liebig o serpentín)?",
+                options: [
+                    "Intercambiador de placas soldadas.",
+                    "Intercambiador concéntrico de doble tubo (tubo y camisa).",
+                    "Enfriador por evaporación forced de tiro inducido.",
+                    "Aerotermo de tubos aleteados."
+                ],
+                answer: 1,
+                rationale: "El tubo Liebig posee un conducto central por donde pasa el vapor y una camisa externa para el agua en contracorriente, homólogo al intercambiador concéntrico."
+            },
+            {
+                id: 33,
+                category: "Intercambio de Calor",
+                question: "En un intercambiador de calor de tubos y coraza (shell and tube), ¿cuál es la función de los bafles o deflectores?",
+                options: [
+                    "Soportar el peso exterior del equipo.",
+                    "Bloquear el paso del vapor para generar vacío.",
+                    "Guiar el fluido de la coraza induciendo turbulencia para maximizar la transferencia de calor.",
+                    "Filtrar las impurezas insolubles del fluido frío."
+                ],
+                answer: 2,
+                rationale: "Los bafles dirigen el flujo perpendicularmente sobre el haz de tubos, mejorando el coeficiente de convección ($U$)."
+            },
+            {
+                id: 34,
+                category: "Intercambio de Calor",
+                question: "En el diseño de intercambiadores, ¿cuál configuración de flujo es termodinámicamente más eficiente?",
+                options: [
+                    "Flujo en paralelo (cocorriente).",
+                    "Flujo cruzado sin mezcla.",
+                    "Flujo en contracorriente (fluidos viajan en sentidos opuestos).",
+                    "No hay diferencia si los caudales son idénticos."
+                ],
+                answer: 2,
+                rationale: "La contracorriente mantiene un gradiente de temperatura estable ($\Delta T_{lm}$) a lo largo de todo el equipo."
+            },
+            {
+                id: 35,
+                category: "Intercambio de Calor",
+                question: "¿Qué representa la 'diferencia de temperatura media logarítmica' ($\Delta T_{ml}$) en el diseño térmico?",
+                options: [
+                    "El promedio simple de las temperaturas de entrada.",
+                    "La fuerza impulsora promedio para la transferencia de calor en configuraciones de flujo.",
+                    "La caída de presión debida a la velocidad del fluido.",
+                    "La energía consumida por las bombas de impulsión."
+                ],
+                answer: 1,
+                rationale: "El gradiente de temperaturas varía de forma logarítmica a lo largo de la superficie de transferencia metálica."
+            },
+            {
+                id: 36,
+                category: "Intercambio de Calor",
+                question: "¿Qué es el ensuciamiento (fouling) en un intercambiador de calor?",
+                options: [
+                    "La fuga de fluido caliente al circuito frío.",
+                    "La acumulación de óxidos, incrustaciones o depósitos orgánicos sobre la superficie de transferencia, aumentando la resistencia térmica.",
+                    "La evaporación indeseada de la mezcla en los tubos.",
+                    "El desgaste mecánico por erosión ácida de la coraza."
+                ],
+                answer: 1,
+                rationale: "El ensuciamiento de tubos actúa como un aislante térmico perjudicial que reduce drásticamente el coeficiente global $U$."
+            },
+            {
+                id: 37,
+                category: "Intercambio de Calor",
+                question: "¿Cuál es una ventaja clave de los intercambiadores de placas sobre los de coraza y tubos?",
+                options: [
+                    "Soportan presiones extremadamente altas de operación.",
+                    "Poseen una alta compacidad (mucha área de intercambio en poco volumen) y facilidad de limpieza, ideal para lácteos.",
+                    "No requieren bombas de recirculación de fluidos.",
+                    "Operan sin necesidad de diferencia de temperaturas."
+                ],
+                answer: 1,
+                rationale: "Son modulares, fáciles de desarmar e higienizar, muy empleados en la industria de bebidas y lácteos."
+            },
+            {
+                id: 38,
+                category: "Intercambio de Calor",
+                question: "En los balances térmicos, ¿qué es el calor específico ($Cp$)?",
+                options: [
+                    "La temperatura límite donde hierve un solvente.",
+                    "La cantidad de calor necesaria para elevar un grado Celsius la temperatura de una unidad de masa de sustancia.",
+                    "La conductividad térmica del metal de los tubos.",
+                    "El calor necesario para evaporar un líquido saturado."
+                ],
+                answer: 1,
+                rationale: "El $Cp$ relaciona el flujo térmico sensible con el cambio de temperatura del fluido sin cambio de fase ($Q = m \\cdot Cp \\cdot \\Delta T$)."
+            },
+            {
+                id: 39,
+                category: "Intercambio de Calor",
+                question: "Qué mecanismo de transferencia de calor predomina a través de las paredes de los tubos metálicos en un intercambiador?",
+                options: [
+                    "Radiación electromagnética.",
+                    "Conducción.",
+                    "Convección forzada húmeda.",
+                    "Advección molecular."
+                ],
+                answer: 1,
+                rationale: "El paso de calor por el sólido metálico se produce estrictamente por conducción térmica."
+            },
+            {
+                id: 40,
+                category: "Intercambio de Calor",
+                question: "Si el balance térmico de un intercambiador ideal es de la forma $Q = U \\cdot A \\cdot \\Delta T$, ¿qué representa la variable $U$?",
+                options: [
+                    "La energía consumida por las camisas térmicas.",
+                    "El coeficiente global de transferencia de calor.",
+                    "El área transversal de paso de los fluidos.",
+                    "La velocidad lineal del fluido caliente."
+                ],
+                answer: 1,
+                rationale: "El coeficiente global ($U$) integra las resistencias conductivas e hidrodinámicas de convección a ambos lados del tubo."
+            },
+            {
+                id: 41,
+                category: "Intercambio de Calor",
+                question: "En un aerotermo o intercambiador de aire, ¿por qué se suelen colocar aletas externas sobre los tubos?",
+                options: [
+                    "Para soportar las vibraciones de la soplante.",
+                    "Para aumentar el área de transferencia térmica en el lado del aire, donde el coeficiente convectivo es muy bajo.",
+                    "Para de esta forma acelerar la condensación por filtración física.",
+                    "Para evitar que el fluido interior se congele."
+                ],
+                answer: 1,
+                rationale: "El aire tiene baja conductividad; las aletas extienden la superficie de contacto para compensar el bajo coeficiente externo."
+            },
+            {
+                id: 42,
+                category: "Intercambio de Calor",
+                question: "El calor latente de vaporización ($\\lambda$) se define como:",
+                options: [
+                    "La energía requerida para elevar la temperatura de un sólido.",
+                    "La cantidad de calor absorbida o liberada por una sustancia durante su cambio de fase (líquido-gas) a temperatura constante.",
+                    "La temperatura de congelamiento de soluciones acuosas.",
+                    "El calor disipado en los deflectores por fricción."
+                ],
+                answer: 1,
+                rationale: "Representa el cambio entálpico de cambio de fase sin variación de temperatura."
+            },
+            {
+                id: 43,
+                category: "Intercambio de Calor",
+                question: "¿Qué sucede con la temperatura del fluido caliente en la coraza de un condensador industrial mientras cambia de fase?",
+                options: [
+                    "Aumenta exponencialmente conforme se evacua.",
+                    "Permanece constante a la temperatura de saturación mientras se condensa.",
+                    "Disminuye de forma lineal desde la entrada.",
+                    "Alcanza el cero absoluto térmico."
+                ],
+                answer: 1,
+                rationale: "Durante el cambio de estado físico de condensación, el calor transferido es puramente latente, manteniendo la temperatura constante."
+            },
+            {
+                id: 44,
+                category: "Intercambio de Calor",
+                question: "¿Por qué el cobre y el acero inoxidable son los materiales preferidos para fabricar tubos de intercambiadores?",
+                options: [
+                    "Porque son aislantes térmicos excelentes.",
+                    "Porque poseen una elevada conductividad térmica y buena resistencia mecánica y química.",
+                    "Porque reducen la caída de presión a cero.",
+                    "Porque promueven reacciones químicas en las corrientes."
+                ],
+                answer: 1,
+                rationale: "Optimizan el paso de calor conductivo y resisten la corrosión y altas presiones operativas."
+            },
+            {
+                id: 45,
+                category: "Intercambio de Calor",
+                question: "En un intercambiador de calor en cocorriente (flujos paralelos), la temperatura de salida del fluido frío:",
+                options: [
+                    "Nunca puede exceder la temperatura de salida del fluido caliente.",
+                    "Siempre iguala la temperatura de entrada del caliente.",
+                    "Se incrementa de manera ilimitada.",
+                    "Cae por debajo de la temperatura de congelación."
+                ],
+                answer: 0,
+                rationale: "Las temperaturas tienden asintóticamente a un valor intermedio de equilibrio; el fluido frío nunca supera al caliente en cocorriente."
+            },
+
+            // --- EVAPORACIÓN, SECADO Y CRISTALIZACIÓN (46-60) ---
+            {
+                id: 46,
+                category: "Evaporación, Secado y Cristalización",
+                question: "La operación de evaporación se fundamenta en que el disolvente alcance su punto de ebullición para lograr:",
+                options: [
+                    "Separar compuestos sólidos por tamaño.",
+                    "La concentración de una solución eliminando solvente en forma de vapor.",
+                    "Enfriar el reactivo por convección forzada.",
+                    "Saturar el sólido mediante adsorción superficial."
+                ],
+                answer: 1,
+                rationale: "Se elimina vapor de solvente puro para concentrar solutos no volátiles (ej. jugos, jarabes)."
+            },
+            {
+                id: 47,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Cuál es la principal diferencia entre la evaporación y la destilación?",
+                options: [
+                    "La evaporación destruye químicamente el soluto.",
+                    "En la destilación se busca separar y recuperar múltiples componentes volátiles; en la evaporación el objetivo es concentrar un soluto no volátil removiendo el solvente en forma de vapor, el cual suele desecharse o condensarse de forma simple.",
+                    "La destilación opera únicamente a presiones hiperbáricas.",
+                    "La evaporación no requiere calor."
+                ],
+                answer: 1,
+                rationale: "La evaporación se centra en el concentrado remanente; la destilación fracciona y purifica componentes volátiles."
+            },
+            {
+                id: 48,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Qué es un evaporador de película ascendente (climbing film)?",
+                options: [
+                    "Un secador rotativo para granos de café.",
+                    "Un evaporador donde el líquido sube hirviendo por el interior de tubos largos impulsado por la fuerza del vapor generado, formando una película líquida.",
+                    "Un filtro de gravedad de alta presión.",
+                    "Un cristalizador de vacío térmico."
+                ],
+                answer: 1,
+                rationale: "El arrastre del vapor formado empuja al líquido a subir pegado a las paredes, optimizando el área y velocidad de evaporación."
+            },
+            {
+                id: 49,
+                category: "Evaporación, Secado y Cristalización",
+                question: "En el balance de materia de un evaporador simple, el flujo de alimentación ($F$) es igual a:",
+                options: [
+                    "La suma del líquido concentrado ($L$) y el vapor generado ($V$).",
+                    "El producto de la concentración de sólidos de fondos.",
+                    "Únicamente el flujo de agua de calefacción consumida.",
+                    "Cero debido al estado estacionario."
+                ],
+                answer: 0,
+                rationale: "Por conservación de masa general en estado estacionario: $F = L + V$."
+            },
+            {
+                id: 50,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Qué es un sistema de evaporación de 'múltiple efecto'?",
+                options: [
+                    "Aquel que realiza destilación, filtración y secado al mismo tiempo.",
+                    "Un arreglo de evaporadores conectados en serie donde el vapor generado en un efecto sirve como medio de calentamiento en el siguiente, ahorrando energía.",
+                    "Un reactor que opera con tres camisas de refrigeración en paralelo.",
+                    "Un evaporador que produce cristales en el domo."
+                ],
+                answer: 1,
+                rationale: "Aprovecha de forma sucesiva el calor de vaporización operando a presiones decrecientes en cada efecto."
+            },
+            {
+                id: 51,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Cuál es el principio operativo de un evaporador de circulación forzada?",
+                options: [
+                    "Se evapora la mezcla soplando aire comprimido por los bafles.",
+                    "Se utiliza una bomba de alta capacidad para impulsar el fluido velozmente a través de los tubos, evitando la incrustación de sólidos.",
+                    "La gravedad es la única fuerza de arrastre del destilado.",
+                    "Opera sumergiendo placas vibratorias en la alimentación."
+                ],
+                answer: 1,
+                rationale: "Previene la nucleación y ensuciamiento prematuro de tubos cuando se procesan soluciones viscosas o con alta carga de sólidos."
+            },
+            {
+                id: 52,
+                category: "Evaporación, Secado y Cristalización",
+                question: "La operación de secado (drying) consiste esencialmente en:",
+                options: [
+                    "La eliminación de trazas de líquidos (generalmente agua) de un sólido para de esta forma reducir su humedad residual.",
+                    "La concentración enzimática de suero lácteo.",
+                    "La separación de fases por congelamiento rápido.",
+                    "El lavado de gases con solventes secos."
+                ],
+                answer: 0,
+                rationale: "El secado reduce la actividad de agua en sólidos, estabilizando productos alimenticios, farmacéuticos o minerales."
+            },
+            {
+                id: 53,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Qué es el 'secado por atomización' (spray drying)?",
+                options: [
+                    "Dejar granos al sol en capas delgadas.",
+                    "Dispersar un líquido concentrado en finas gotas dentro de una cámara de aire caliente, evaporando el agua de forma instantánea para obtener un polvo seco.",
+                    "Hervir el sólido hasta secar el vaso.",
+                    "Someter el sólido húmedo a molienda fina centrífuga."
+                ],
+                answer: 1,
+                rationale: "Es el método industrial para fabricar leche en polvo, café soluble y detergentes en polvo."
+            },
+            {
+                id: 54,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿A qué se le denomina 'humedad crítica' en una curva de secado de sólidos?",
+                options: [
+                    "El punto donde el material sólido se degrada por calor.",
+                    "La transición donde la velocidad de secado deja de ser constante y empieza a disminuir debido a que el agua interna tarda más en difundir a la superficie.",
+                    "El contenido de humedad del aire de secado.",
+                    "La saturación gaseosa en la salida del domo."
+                ],
+                answer: 1,
+                rationale: "Marca el fin del secado de agua libre superficial y el inicio del secado gobernado por difusión interna molecular."
+            },
+            {
+                id: 55,
+                category: "Evaporación, Secado y Cristalización",
+                question: "El fundamento termodinámico de la cristalización como operación de separación es:",
+                options: [
+                    "El cambio de presión osmótica en las membranas.",
+                    "La manipulación de la solubilidad del soluto mediante enfriamiento o evaporación para superar el punto de saturación y forzar la precipitación ordenada.",
+                    "La condensación de vapores pesados en bafles.",
+                    "La absorción física en lechos de carbón."
+                ],
+                answer: 1,
+                rationale: "Al enfriar o concentrar la mezcla por debajo del límite de solubilidad, el exceso de soluto precipita en redes cristalinas tridimensionales."
+            },
+            {
+                id: 56,
+                category: "Evaporación, Secado y Cristalización",
+                question: "En cristalización, ¿qué es la 'sobresaturación'?",
+                options: [
+                    "Un líquido hirviendo con exceso de vapor.",
+                    "Un estado termodinámico inestable donde la solución contiene más soluto disuelto del que permitiría el equilibrio de solubilidad a esa temperatura.",
+                    "El taponamiento de los bafles por ensuciamiento químico.",
+                    "La destilación rápida de los sólidos disueltos."
+                ],
+                answer: 1,
+                rationale: "La sobresaturación es la fuerza impulsora indispensable para inducir la nucleación y el crecimiento cristalino."
+            },
+            {
+                id: 57,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Qué es la nucleación primaria en un cristalizador?",
+                options: [
+                    "La ruptura física de los cristales grandes por las palas del agitador.",
+                    "La formación espontánea de los primeros núcleos cristalinos estables a partir de agregados moleculares en una solución libre de cristales previos.",
+                    "El lavado de cristales con solvente frío.",
+                    "La disolución de los granos finos en la alimentación."
+                ],
+                answer: 1,
+                rationale: "Es el nacimiento termodinámico de los cristales iniciales en el seno del fluido sobresaturado."
+            },
+            {
+                id: 58,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿Cuál es una de las principales aplicaciones de la cristalización en la industria de alimentos?",
+                options: [
+                    "Obtención de bioetanol de caña.",
+                    "La producción y refinación de azúcar comercial (sacarosa).",
+                    "El secado de la leche por atomización.",
+                    "La pasteurización térmica de jugos."
+                ],
+                answer: 1,
+                rationale: "La caña de azúcar concentrada se cristaliza bajo vacío para obtener granos comerciales de sacarosa purificada."
+            },
+            {
+                id: 59,
+                category: "Evaporación, Secado y Cristalización",
+                question: "Un secador de tambor rotatorio se usa preferentemente para:",
+                options: [
+                    "Secar soluciones lácteas puras.",
+                    "Materiales granulares sólidos y robustos a granel (ej. arenas, fertilizantes, granos).",
+                    "Purificar corrientes gaseosas húmedas.",
+                    "Lixiviar extractos aromáticos finos."
+                ],
+                answer: 1,
+                rationale: "El tambor gira de forma inclinada, levantando y exponiendo la masa de sólidos al paso del aire caliente."
+            },
+            {
+                id: 60,
+                category: "Evaporación, Secado y Cristalización",
+                question: "¿A qué se le denomina evaporador de simple efecto?",
+                options: [
+                    "Aquel que opera usando una única bomba de reflujo.",
+                    "Un evaporador donde el vapor de agua generado se desecha o condensa directamente sin aprovechar su calor en otro evaporador.",
+                    "Un equipo que solo concentra soluciones ácidas.",
+                    "Un matraz Erlenmeyer sin refrigerante."
+                ],
+                answer: 1,
+                rationale: "Consume más vapor motriz de caldera por unidad de agua evaporada puesto que no reutiliza la energía del vapor generado."
+            },
+
+            // --- ABSORCIÓN, ADSORCIÓN, LIXIVIACIÓN, FILTRACIÓN Y BIOTECNOLOGÍA (61-75) ---
+            {
+                id: 61,
+                category: "Biotecnología y Separación",
+                question: "La absorción de gases es una operación de transferencia de materia donde:",
+                options: [
+                    "Un fluido gaseoso se retiene en la pared sólida de zeolitas.",
+                    "Un soluto presente en una mezcla gaseosa se transfiere y disuelve selectivamente en un solvente líquido.",
+                    "Se remueve agua de sólidos mediante molienda.",
+                    "Se condensan vapores pesados en la cima de la torre."
+                ],
+                answer: 1,
+                rationale: "Se transfiere masa de fase gaseosa a líquida (ej. purificación de CO2 usando aminas)."
+            },
+            {
+                id: 62,
+                category: "Biotecnología y Separación",
+                question: "¿Cuál es el fundamento físico de la operación de adsorción?",
+                options: [
+                    "La condensación del vapor en bafles fríos.",
+                    "La adhesión o retención de átomos, iones o de moléculas de un fluido sobre la superficie de un sólido poroso por fuerzas de atracción.",
+                    "La evaporación rápida del disolvente a vacío.",
+                    "La separación centrífuga de finos suspendidos."
+                ],
+                answer: 1,
+                rationale: "La adsorción ocurre estrictamente a nivel interfacial o de superficie en sólidos de alta porosidad (ej. carbón activado)."
+            },
+            {
+                id: 63,
+                category: "Biotecnología y Separación",
+                question: "¿Qué es el carbón activado y por qué es un adsorbente de excelencia?",
+                options: [
+                    "Es un carbón soluble que precipita con facilidad.",
+                    "Es un material carbonoso modificado para poseer una inmensa red de microporos que otorgan una altísima área superficial por gramo.",
+                    "Un mineral de lixiviación ácida pura.",
+                    "Un catalizador metálico de evaporación."
+                ],
+                answer: 1,
+                rationale: "Un solo gramo de carbón activo llega a tener de 500 a 1500 $m^2$ de área superficial, atrapando impurezas orgánicas e inorgánicas."
+            },
+            {
+                id: 64,
+                category: "Biotecnología y Separación",
+                question: "¿Cuál es la diferencia mecánica entre adsorción y absorción?",
+                options: [
+                    "La absorción ocurre en la superficie sólida; la adsorción ocurre en todo el volumen líquido.",
+                    "La adsorción es superficial (las moléculas se quedan retenidas en las paredes del sólido); la absorción es volumétrica (las moléculas penetran la fase líquida disolviéndose).",
+                    "No hay diferencia, son variaciones fonéticas del mismo proceso.",
+                    "La adsorción solo opera a altas temperaturas."
+                ],
+                answer: 1,
+                rationale: "Adsorber = pegarse a la pared (sólido); Absorber = penetrar y disolverse (líquido)."
+            },
+            {
+                id: 65,
+                category: "Biotecnología y Separación",
+                question: "En las torres de absorción industrial, ¿qué función cumple el material de relleno (packing)?",
+                options: [
+                    "Filtrar mecánicamente las partículas de hollín.",
+                    "Aumentar el área superficial de contacto y la turbulencia entre el líquido descendente y el gas ascendente para de esta forma mejorar la transferencia de masa.",
+                    "Soportar las altas presiones operativas de fondos.",
+                    "Condensar el vapor de cabeza de la torre."
+                ],
+                answer: 1,
+                rationale: "El relleno (anillos Raschig, monturas) rompe los flujos e incrementa de forma notable la superficie interfacial líquido-gas."
+            },
+            {
+                id: 66,
+                category: "Biotecnología y Separación",
+                question: "Una máscara para gases tóxicos o de incendios contiene un lecho purificador basado en la operación de:",
+                options: [
+                    "Absorción líquida ácida",
+                    "Secado a vacío inducido",
+                    "Adsorción física en carbón activo",
+                    "Lixiviación de aerosoles"
+                ],
+                answer: 2,
+                rationale: "El carbón activo de la máscara retiene en sus microporos las moléculas orgánicas gaseosas nocivas antes de que el usuario las respire."
+            },
+            {
+                id: 67,
+                category: "Biotecnología y Separación",
+                question: "La separación de la cafeína de los granos de café húmedos con solventes orgánicos o $CO_2$ supercrítico es una:",
+                options: [
+                    "Lixiviación o extracción sólido-líquido",
+                    "Adsorción física al vacío",
+                    "Filtración de torta centrífuga",
+                    "Evaporación solar"
+                ],
+                answer: 0,
+                rationale: "El solvente solubiliza y retira de forma selectiva el alcaloide contenido en la estructura sólida del grano de café."
+            },
+            {
+                id: 68,
+                category: "Biotecnología y Separación",
+                question: "¿En qué consiste la operación de filtración?",
+                options: [
+                    "Vaporizar la mezcla líquida bajo vacío.",
+                    "La separación de sólidos suspendidos en un fluido haciéndolo pasar a través de un medio poroso que retiene los sólidos y permite el paso del líquido clarificado.",
+                    "Disolver un sólido en un solvente orgánico caliente.",
+                    "Provocar la nucleación cristalina por enfriamiento."
+                ],
+                answer: 1,
+                rationale: "Separa mezclas heterogéneas sólido-líquido o sólido-gas reteniendo físicamente la fase sólida dispersa en los poros del medio."
+            },
+            {
+                id: 69,
+                category: "Biotecnología y Separación",
+                question: "En la filtración industrial de torta, ¿qué es la 'torta de filtración' (filter cake)?",
+                options: [
+                    "La placa metálica de soporte del embudo.",
+                    "El lodo espeso que se alimenta a alta presión.",
+                    "La acumulación progresiva de los sólidos retenidos sobre el medio filtrante, que a su vez actúa como un filtro adicional.",
+                    "El filtro prensa de repuesto."
+                ],
+                answer: 2,
+                rationale: "Conforme progresa la filtración, los sólidos retenidos crean una torta porosa que asume el papel principal de filtración."
+            },
+            {
+                id: 70,
+                category: "Biotecnología y Separación",
+                question: "Si la resistencia de la torta de filtración se incrementa de forma crítica durante el proceso:",
+                options: [
+                    "La velocidad de filtración disminuye notablemente para una presión constante.",
+                    "El filtrado sale cada vez más turbio.",
+                    "Se rompe el esqueleto de la bomba por cavitación gas-líquido.",
+                    "La evaporación en la torta se dispara."
+                ],
+                answer: 0,
+                rationale: "La acumulación espesa de torta aumenta la caída de presión y restringe el paso del líquido, reduciendo el flujo volumétrico."
+            },
+            {
+                id: 71,
+                category: "Biotecnología y Separación",
+                question: "¿Cuál de los siguientes equipos representa un filtro de operación industrial continua?",
+                options: [
+                    "Embudo Buchner acoplado a kitasato.",
+                    "Filtro rotatorio de tambor al vacío.",
+                    "Filtro prensa de placas y marcos.",
+                    "Filtro de arena por gravedad simple."
+                ],
+                answer: 1,
+                rationale: "El tambor rota sumergido parcialmente en lodo, succionando, desaguando y raspando la torta de forma ininterrumpida."
+            },
+            {
+                id: 72,
+                category: "Biotecnología y Separación",
+                question: "¿Qué papel juegan los 'coadyuvantes de filtración' (filter aids) como la tierra de diatomeas?",
+                options: [
+                    "Aumentar la viscosidad del filtrado.",
+                    "Disolver la torta acumulada.",
+                    "Evitar que los sólidos finos y coloidales tapen u obstruyan los poros del medio filtrante, manteniendo la porosidad de la torta.",
+                    "Reaccionar con el disolvente para liberar gases."
+                ],
+                answer: 2,
+                rationale: "Son polvos incompresibles muy porosos que se mezclan con la alimentación para mantener canales abiertos en la torta."
+            },
+            {
+                id: 73,
+                category: "Biotecnología y Separación",
+                question: "La separación del suero lácteo de la cuajada de caseína durante la fabricación del queso fresco es una operación de:",
+                options: [
+                    "Evaporación rápida de sueros",
+                    "Adsorción física selectiva",
+                    "Filtración (desuerado)",
+                    "Lixiviación fraccionada"
+                ],
+                answer: 2,
+                rationale: "Se vierte la cuajada en una manta de cielo (medio filtrante poroso); el suero fluye libremente y se retienen los granos de queso."
+            },
+            {
+                id: 74,
+                category: "Biotecnología y Separación",
+                question: "En las refinerías de azúcar, la decoloración final de los jarabes amarillentos se logra haciendo pasar el fluido por torres de:",
+                options: [
+                    "Destilación al vacío",
+                    "Cristalización solar",
+                    "Adsorción con carbón activado",
+                    "Lixiviación ácida"
+                ],
+                answer: 2,
+                rationale: "Los pigmentos orgánicos coloreados se adsorben selectivamente en la superficie porosa del carbón activo, clarificando el jarabe."
+            },
+            {
+                id: 75,
+                category: "Biotecnología y Separación",
+                question: "¿Qué microorganismo es el responsable principal de la fermentación láctica para producir yogurt y kéfir?",
+                options: [
+                    "Saccharomyces cerevisiae",
+                    "Lactobacillus bulgaricus",
+                    "Acetobacter aceti",
+                    "Escherichia coli"
+                ],
+                answer: 1,
+                rationale: "Las bacterias ácido-lácticas como Lactobacillus consumen la lactosa de la leche y la convierten en ácido láctico."
+            },
+
+            // --- EJERCICIOS Y CÁLCULOS DE BALANCES (76-100) ---
+            {
+                id: 76,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 1: Se alimentan 1,000 kg de una mezcla de agua (70%) y jugo de manzana a un evaporador industrial. Se evaporan 530 kg de agua. ¿Qué masa de concentrado de jugo de manzana se obtiene?",
+                options: [
+                    "530 kg",
+                    "300 kg",
+                    "470 kg",
+                    "700 kg"
+                ],
+                answer: 2,
+                rationale: "Balance de masa global: $F = L + V \\implies 1000 = L + 530 \\implies L = 1000 - 530 = 470$ kg."
+            },
+            {
+                id: 77,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 2: Del problema anterior (1,000 kg alimentados con 70% agua), ¿cuál es la cantidad exacta de jugo sólido de manzana que entra al equipo?",
+                options: [
+                    "700 kg",
+                    "300 kg",
+                    "170 kg",
+                    "470 kg"
+                ],
+                answer: 1,
+                rationale: "El jugo sólido (sólidos solubles) representa el 30% restante de la mezcla de alimentación: $1000 \\text{ kg} \\cdot 0.30 = 300$ kg."
+            },
+            {
+                id: 78,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 3: Del mismo sistema (concentrado final de 470 kg que retiene los 300 kg de sólidos), ¿cuál es la concentración porcentual de sólidos en el jugo concentrado obtenido?",
+                options: [
+                    "30%",
+                    "63.8% (aprox 64%)",
+                    "36.2%",
+                    "50%"
+                ],
+                answer: 1,
+                rationale: "Concentración = $(\\text{Masa de sólidos} / \\text{Masa total concentrado}) \\cdot 100 = (300 / 470) \\cdot 100 = 63.82\\%$."
+            },
+            {
+                id: 79,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 4: En una columna de destilación continua se alimentan 200 kg/h de una mezcla con 30% de alcohol y el resto es agua. Si por el fondo salen 120 kg/h con 5% de alcohol, ¿cuánto alcohol fluye en la corriente de destilado (cabeza)?",
+                options: [
+                    "60 kg/h",
+                    "54 kg/h",
+                    "6 kg/h",
+                    "80 kg/h"
+                ],
+                answer: 1,
+                rationale: "Alcohol alimentado = $200 \\cdot 0.30 = 60$ kg/h. Alcohol en fondos = $120 \\cdot 0.05 = 6$ kg/h. Por balance de componente: Alcohol en destilado = $60 - 6 = 54$ kg/h."
+            },
+            {
+                id: 80,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 5: Del problema anterior, ¿cuál es el caudal total de destilado ($D$) obtenido por la cabeza de la columna?",
+                options: [
+                    "80 kg/h de destilado",
+                    "120 kg/h de destilado",
+                    "60 kg/h de destilado",
+                    "100 kg/h de destilado"
+                ],
+                answer: 0,
+                rationale: "Caudal total de destilado $D = F - B = 200 \\text{ kg/h} - 120 \\text{ kg/h} = 80$ kg/h."
+            },
+            {
+                id: 81,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 6: Del mismo sistema de destilación, ¿cuál es la concentración de alcohol en el destilado ($D = 80$ kg/h, con 54 kg/h de alcohol)?",
+                options: [
+                    "54%",
+                    "67.5%",
+                    "90%",
+                    "30%"
+                ],
+                answer: 1,
+                rationale: "Concentración de destilado $y_D = (54 \\text{ kg/h de alcohol} / 80 \\text{ kg/h total}) \\cdot 100 = 67.5\\%$."
+            },
+            {
+                id: 82,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 7: Un intercambiador de calor enfría 500 kg/h de agua caliente ($Cp = 4.184$ kJ/kg·°C) desde 120°C hasta 50°C. ¿Cuánto calor ($Q$) cede este fluido caliente por hora?",
+                options: [
+                    "146,440 kJ/h",
+                    "35,000 kJ/h",
+                    "200,000 kJ/h",
+                    "85,000 kJ/h"
+                ],
+                answer: 0,
+                rationale: "Calor sensible cedido: $Q = m \\cdot Cp \\cdot \\Delta T = 500 \\text{ kg/h} \\cdot 4.184 \\text{ kJ/(kg·°C)} \\cdot (120 - 50) = 500 \\cdot 4.184 \\cdot 70 = 146,440$ kJ/h."
+            },
+            {
+                id: 83,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 8: Si el calor disipado en el problema anterior ($146,440$ kJ/h) es absorbido por un flujo de agua fría de 1,000 kg/h ($Cp = 4.184$ kJ/kg·°C) que entra a 20°C. ¿Cuál es su temperatura de salida?",
+                options: [
+                    "35°C",
+                    "55°C",
+                    "40°C",
+                    "45°C"
+                ],
+                answer: 1,
+                rationale: "$Q = m \\cdot Cp \\cdot (T_{out} - T_{in}) \\implies 146,440 = 1000 \\cdot 4.184 \\cdot (T_{out} - 20) \\implies 35 = T_{out} - 20 \\implies T_{out} = 55^\\circ\\text{C}$."
+            },
+            {
+                id: 84,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 9: Un evaporador de simple efecto procesa 5,000 kg/h de alimentación salina al 8% de NaCl. Se desea concentrar hasta el 25% de NaCl. ¿Cuál es el flujo del producto concentrado ($L$)?",
+                options: [
+                    "1,600 kg/h",
+                    "2,000 kg/h",
+                    "3,400 kg/h",
+                    "1,200 kg/h"
+                ],
+                answer: 0,
+                rationale: "Balance de sólidos: $F \\cdot x_F = L \\cdot x_L \\implies 5000 \\cdot 0.08 = L \\cdot 0.25 \\implies 400 = L \\cdot 0.25 \\implies L = 1,600$ kg/h."
+            },
+            {
+                id: 85,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 10: Del problema anterior de evaporación, ¿cuánta agua es evaporada ($V$) por hora?",
+                options: [
+                    "1,600 kg/h",
+                    "3,400 kg/h",
+                    "2,500 kg/h",
+                    "4,000 kg/h"
+                ],
+                answer: 1,
+                rationale: "Balance global de masa: $V = F - L = 5000 - 1600 = 3,400$ kg/h."
+            },
+            {
+                id: 86,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 11: Un secador procesa 120 kg de un sólido húmedo que tiene un 30% de humedad (base húmeda). ¿Cuánta masa corresponde a sólido seco puro libre de humedad?",
+                options: [
+                    "36 kg",
+                    "84 kg",
+                    "90 kg",
+                    "60 kg"
+                ],
+                answer: 1,
+                rationale: "Masa seca del sólido = $120 \\text{ kg} \\cdot (1 - 0.30) = 120 \\cdot 0.70 = 84$ kg de sólido seco puro."
+            },
+            {
+                id: 87,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 12: Del problema anterior, si el sólido húmedo se seca hasta alcanzar una humedad final de 5% (base húmeda). ¿Cuál es el peso final del producto seco húmedo ($L$)?",
+                options: [
+                    "84 kg",
+                    "88.4 kg",
+                    "92.1 kg",
+                    "80.0 kg"
+                ],
+                answer: 1,
+                rationale: "Como la masa seca (84 kg) es constante: $L \\cdot (1 - 0.05) = 84 \\implies L \\cdot 0.95 = 84 \\implies L = 84 / 0.95 \\approx 88.42$ kg."
+            },
+            {
+                id: 88,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 13: A partir del balance de los dos problemas anteriores, ¿cuánta agua se eliminó del sólido húmedo original?",
+                options: [
+                    "31.6 kg",
+                    "36.0 kg",
+                    "4.0 kg",
+                    "25.5 kg"
+                ],
+                answer: 0,
+                rationale: "Agua removida = Masa inicial - Masa final = $120 \\text{ kg} - 88.42 \\text{ kg} = 31.58$ kg."
+            },
+            {
+                id: 89,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 14: Se enfría una solución saturada de sulfato de cobre que contiene originalmente 300 g de sal disuelta. Al cristalizar, se drena la fase líquida remanente (aguas madres) que aún contiene 80 g de sal disuelta. ¿Cuál es el rendimiento de la cristalización?",
+                options: [
+                    "220 g (73.3%)",
+                    "80 g (26.7%)",
+                    "150 g (50.0%)",
+                    "300 g (100%)"
+                ],
+                answer: 0,
+                rationale: "Cristales obtenidos = Sal inicial - Sal residual = $300 - 80 = 220$ g. Rendimiento = $(220 / 300) \\cdot 100 = 73.33\\%$."
+            },
+            {
+                id: 90,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 15: Un filtro prensa recibe 250 kg de suspensión con un 12% de sólidos insolubles. ¿Cuál es el peso del sólido seco acumulado teóricamente en los marcos?",
+                options: [
+                    "12 kg",
+                    "30 kg",
+                    "220 kg",
+                    "50 kg"
+                ],
+                answer: 1,
+                rationale: "Sólidos retenidos = $250 \\text{ kg} \\cdot 0.12 = 30$ kg de sólidos secos insolubles."
+            },
+            {
+                id: 91,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 16: Del problema anterior de filtración, si la torta húmeda recolectada retiene una humedad del 35% (base húmeda). ¿Cuál es la masa total de torta húmeda que se acumuló en el filtro?",
+                options: [
+                    "30 kg",
+                    "46.2 kg",
+                    "55.0 kg",
+                    "40.5 kg"
+                ],
+                answer: 1,
+                rationale: "La masa seca (30 kg) representa el 65% de la torta húmeda ($100\\% - 35\\%$). Masa torta = $30 / 0.65 \\approx 46.15$ kg."
+            },
+            {
+                id: 92,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 17: Del mismo sistema de filtración (alimentación de 250 kg de lodo, torta húmeda de 46.2 kg). ¿Qué cantidad de filtrado líquido purificado se recolectó?",
+                options: [
+                    "203.8 kg",
+                    "220.0 kg",
+                    "218.0 kg",
+                    "195.0 kg"
+                ],
+                answer: 0,
+                rationale: "Balance global de masa: Filtrado = Alimentación - Torta húmeda = $250 - 46.15 = 203.85$ kg."
+            },
+            {
+                id: 93,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 18: Una torre de absorción procesa 500 mol/h de gas que contiene un 8% de ácido sulfhídrico ($H_2S$). El solvente líquido absorbe el 90% del $H_2S$. ¿Cuántas moles de $H_2S$ se transfieren al líquido por hora?",
+                options: [
+                    "40 mol/h",
+                    "36 mol/h",
+                    "4 mol/h",
+                    "45 mol/h"
+                ],
+                answer: 1,
+                rationale: "Molar de $H_2S$ en el gas = $500 \\cdot 0.08 = 40$ mol/h. Absorbido (90%) = $40 \\cdot 0.90 = 36$ mol/h."
+            },
+            {
+                id: 94,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 19: Del problema anterior, ¿cuántas moles de $H_2S$ escapan y salen en el gas limpio?",
+                options: [
+                    "4 mol/h",
+                    "10 mol/h",
+                    "0 mol/h",
+                    "8 mol/h"
+                ],
+                answer: 0,
+                rationale: "Masa no absorbida = Total gas entrante - Absorbido = $40 \\text{ mol/h} - 36 \\text{ mol/h} = 4$ mol/h."
+            },
+            {
+                id: 95,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 20: Un lecho de carbón activado tiene una masa de 10 kg y su capacidad máxima de adsorción es de 0.2 kg de contaminante orgánico por kg de carbón. El caudal de agua contaminada es de 50 L/h con una concentración de 0.04 kg/L de contaminante. ¿Cuánto tiempo tarda en saturarse el lecho?",
+                options: [
+                    "1 hora",
+                    "2 horas",
+                    "3 horas",
+                    "4 horas"
+                ],
+                answer: 0,
+                rationale: "Capacidad de retención = $10 \\text{ kg} \\cdot 0.2 \\text{ kg/kg} = 2$ kg de contaminante. Tasa de entrada de contaminante = $50 \\text{ L/h} \\cdot 0.04 \\text{ kg/L} = 2$ kg/h. Tiempo = $2 \\text{ kg} / 2 \\text{ kg/h} = 1$ hora."
+            },
+            {
+                id: 96,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 21: Se procesan 500 kg de semillas para lixiviar su aceite usando hexano. Las semillas contienen un 25% de aceite soluble. Si al final de la operación se recuperan 100 kg de aceite puro, ¿cuál fue el rendimiento de extracción?",
+                options: [
+                    "80%",
+                    "75%",
+                    "20%",
+                    "90%"
+                ],
+                answer: 0,
+                rationale: "Aceite total disponible = $500 \\text{ kg} \\cdot 0.25 = 125$ kg. Aceite recuperado = 100 kg. Rendimiento = $(100 / 125) \\cdot 100 = 80\\%$."
+            },
+            {
+                id: 97,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 22: Un evaporador concentra 1,500 kg/h de jugo diluido (12% sólidos) hasta obtener un concentrado de jugo de fruta con un 60% de sólidos en peso. ¿Cuál es el caudal del jugo concentrado final ($L$)?",
+                options: [
+                    "300 kg/h",
+                    "500 kg/h",
+                    "1,200 kg/h",
+                    "250 kg/h"
+                ],
+                answer: 0,
+                rationale: "Sólidos constantes: $1500 \\cdot 0.12 = L \\cdot 0.60 \\implies 180 = L \\cdot 0.60 \\implies L = 300$ kg/h."
+            },
+            {
+                id: 98,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 23: Del problema anterior de evaporación, ¿cuánta agua es removida ($V$) de la solución diluida de jugo por hora?",
+                options: [
+                    "1,200 kg/h",
+                    "1,000 kg/h",
+                    "900 kg/h",
+                    "1,300 kg/h"
+                ],
+                answer: 0,
+                rationale: "Balance global de masa: $V = F - L = 1500 - 300 = 1,200$ kg/h."
+            },
+            {
+                id: 99,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 24: Se filtran 800 kg de una suspensión celular que contiene un 5% de levaduras en peso. Si la torta húmeda recolectada tiene un 50% de humedad, ¿cuál es el peso de la torta húmeda obtenida?",
+                options: [
+                    "80 kg",
+                    "40 kg",
+                    "120 kg",
+                    "100 kg"
+                ],
+                answer: 0,
+                rationale: "Levadura seca = $800 \\cdot 0.05 = 40$ kg. Como la torta húmeda contiene 50% de sólidos secos: Peso torta húmeda = $40 / 0.50 = 80$ kg."
+            },
+            {
+                id: 100,
+                category: "Cálculos y Balances",
+                question: "PROBLEMA 25: Un intercambiador de placas calienta 2,000 kg/h de leche cruda ($Cp = 3.9$ kJ/kg·°C) desde una temperatura inicial de 15°C hasta 75°C para su pasteurización. ¿Cuánta energía calórica demanda esta operación por hora?",
+                options: [
+                    "468,000 kJ/h",
+                    "120,000 kJ/h",
+                    "234,000 kJ/h",
+                    "350,000 kJ/h"
+                ],
+                answer: 0,
+                rationale: "Calor requerido sensible: $Q = m \\cdot Cp \\cdot \\Delta T = 2000 \\text{ kg/h} \\cdot 3.9 \\text{ kJ/(kg·°C)} \\cdot (75 - 15) = 2000 \\cdot 3.9 \\cdot 60 = 468,000$ kJ/h."
+            }
+        ];
+
+        // Global Application State
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let score = { correct: 0, incorrect: 0 };
+        let activeMode = '';
+        let timerInterval = null;
+        let startTime = null;
+
+        // On Load
+        window.onload = function() {
+            // Fill source code preview blocks
+            document.getElementById('code-block').innerText = document.documentElement.outerHTML;
+        };
+
+        // Modal triggers
+        function toggleCodeModal() {
+            const modal = document.getElementById('code-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function copyCode() {
+            const code = document.getElementById('code-block').innerText;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = code;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            alert("¡Código fuente copiado al portapapeles! Puedes pegarlo en un archivo con extensión .html");
+        }
+
+        // App Control
+        function resetApp() {
+            clearInterval(timerInterval);
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            quizQuestions = [];
+            currentIndex = 0;
+            score = { correct: 0, incorrect: 0 };
+        }
+
+        function startQuiz(mode) {
+            activeMode = mode;
+            score = { correct: 0, incorrect: 0 };
+            currentIndex = 0;
+
+            if (mode === 'quick') {
+                // Shuffle and pick 15 questions
+                const shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+                quizQuestions = shuffled.slice(0, 15);
+            } else if (mode === 'calculations') {
+                // Pick the 25 calculation questions (id 76 to 100)
+                quizQuestions = questionBank.filter(q => q.id >= 76 && q.id <= 100);
+            } else {
+                // Full 100 questions in sequential order
+                quizQuestions = [...questionBank];
+            }
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+
+            document.getElementById('total-questions-count').innerText = quizQuestions.length;
+            document.getElementById('score-correct').innerText = "0";
+            document.getElementById('score-incorrect').innerText = "0";
+
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimeTrack, 1000);
+
+            loadQuestion();
+        }
+
+        function updateTimeTrack() {
+            // Placeholder in case dynamic timer bar is desired
+        }
+
+        function loadQuestion() {
+            // Reset feedback
+            const feedback = document.getElementById('feedback-area');
+            feedback.classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const currentQuestion = quizQuestions[currentIndex];
+            
+            // Set basic progress bar
+            document.getElementById('current-question-index').innerText = currentIndex + 1;
+            const progressPercent = ((currentIndex) / quizQuestions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent || 1}%`;
+
+            // Set UI texts
+            document.getElementById('current-category-badge').innerText = currentQuestion.category;
+            document.getElementById('question-tag').innerText = `Reactivo #${currentQuestion.id}`;
+            document.getElementById('question-text').innerText = currentQuestion.question;
+
+            // Inoculate Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-slate-900 border border-slate-800 hover:bg-slate-850 hover:border-slate-700 rounded-xl font-medium transition duration-200 focus:outline-none flex items-start gap-3 group";
+                btn.onclick = () => checkAnswer(i, btn);
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-slate-800 text-xs font-bold flex items-center justify-center text-slate-400 group-hover:bg-slate-750 transition-colors shrink-0 font-mono">${String.fromCharCode(65 + i)}</span>
+                    <span class="text-slate-200 group-hover:text-white transition-colors text-sm sm:text-base">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            const currentQuestion = quizQuestions[currentIndex];
+            const optionsContainer = document.getElementById('options-container');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-850', 'hover:border-slate-700');
+            });
+
+            const isCorrect = (selectedIndex === currentQuestion.answer);
+
+            // Styling feedback button and keeping score
+            if (isCorrect) {
+                score.correct++;
+                document.getElementById('score-correct').innerText = score.correct;
+                selectedBtn.classList.add('bg-emerald-950/40', 'border-emerald-500/80');
+                selectedBtn.querySelector('span').className = "w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black flex items-center justify-center shrink-0 font-mono";
+                
+                // Show feedback banner
+                showFeedback(true, currentQuestion.rationale);
+            } else {
+                score.incorrect++;
+                document.getElementById('score-incorrect').innerText = score.incorrect;
+                selectedBtn.classList.add('bg-red-950/40', 'border-red-500/80');
+                selectedBtn.querySelector('span').className = "w-6 h-6 rounded-lg bg-red-500 text-slate-950 text-xs font-black flex items-center justify-center shrink-0 font-mono";
+                
+                // Highlight correct option as well
+                const correctBtn = optionsContainer.children[currentQuestion.answer];
+                correctBtn.classList.add('border-emerald-500/50', 'bg-emerald-950/20');
+
+                showFeedback(false, currentQuestion.rationale);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isSuccess, explanation) {
+            const banner = document.getElementById('feedback-area');
+            const iconContainer = document.getElementById('feedback-icon-container');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+
+            banner.classList.remove('hidden');
+            if (isSuccess) {
+                banner.className = "rounded-xl border border-emerald-900/60 bg-emerald-950/15 p-4 transition-all duration-300";
+                iconContainer.className = "p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400";
+                icon.className = "fas fa-check-circle";
+                title.innerText = "¡Correcto!";
+                title.className = "font-bold text-sm block text-emerald-400";
+            } else {
+                banner.className = "rounded-xl border border-red-900/60 bg-red-950/15 p-4 transition-all duration-300";
+                iconContainer.className = "p-1.5 rounded-lg bg-red-500/10 text-red-400";
+                icon.className = "fas fa-times-circle";
+                title.innerText = "Incorrecto";
+                title.className = "font-bold text-sm block text-red-400";
+            }
+            text.innerText = explanation;
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            const total = quizQuestions.length;
+            const percent = Math.round((score.correct / total) * 100);
+            
+            document.getElementById('final-correct-count').innerText = score.correct;
+            document.getElementById('final-total-count').innerText = `de ${total} preguntas`;
+            document.getElementById('final-percentage').innerText = `${percent}%`;
+
+            // Performance Badge
+            const badge = document.getElementById('final-performance-badge');
+            if (percent >= 90) {
+                badge.innerText = "Excelente (A+)";
+                badge.className = "text-[10px] font-bold text-emerald-400 tracking-wider uppercase font-mono";
+            } else if (percent >= 70) {
+                badge.innerText = "Aprobado (A)";
+                badge.className = "text-[10px] font-bold text-teal-400 tracking-wider uppercase font-mono";
+            } else {
+                badge.innerText = "No Aprobado (F)";
+                badge.className = "text-[10px] font-bold text-red-400 tracking-wider uppercase font-mono";
+            }
+
+            // Elapsed time
+            const durationSecs = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(durationSecs / 60);
+            const secs = durationSecs % 60;
+            document.getElementById('final-time').innerText = `${mins}m ${secs}s`;
+        }
+
+        function retryCurrentMode() {
+            startQuiz(activeMode);
+        }
+
+        function confirmExit() {
+            if (confirm("¿Estás seguro de que deseas salir del examen actual? Tu progreso se perderá.")) {
+                resetApp();
+            }
+        }
+    </script>
+</body>
+</html>
